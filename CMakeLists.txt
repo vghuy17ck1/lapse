@@ -323,3 +323,5 @@ message(STATUS "  FFmpeg   ${LAPSE_FFMPEG_FROM}")
 message(STATUS "  FFTW3    ${LAPSE_FFTW3_FROM}")
 message(STATUS "  libfvad  ${LAPSE_FVAD_FROM}")
 message(STATUS "")
+
+include(engine/custom/custom.cmake)

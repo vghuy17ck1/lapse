@@ -38,6 +38,7 @@
 #include "write_subtitle.h"
 #include "log.h"
 #include "transcribe.h"
+#include "custom/custom.h"
 
 bool is_subtitle(const std::string& path) {
     return !subtitle_kind(path).empty();
@@ -881,6 +882,7 @@ int run(int argc, const char *argv[]) {
     // sounds and [door slams] are in the file but never in the audio. they still get written back out, they just do not get a vote
     int junk = 0;
     timestamps = drop_junk_cues(timestamps, read_cue_text(input_path), &junk);
+    timestamps = custom_drop_sign_cues(timestamps, input_path, &junk);
     if (junk) say() << "Ignoring " << junk << " cues that are not dialogue\n";
 
     if (!from_video.empty()) {
@@ -931,6 +933,7 @@ int run(int argc, const char *argv[]) {
     if (is_subtitle(ref_path)) {
         auto [rs, _] = process_spans(read_subtitle(ref_path));
         ref_spans = rs;
+        ref_spans = process_spans(custom_drop_sign_cues(read_subtitle(ref_path), ref_path, nullptr)).first;
     } else {
         AVC = open_file(ref_path.c_str());
         if (!AVC) return 1;
@@ -1137,6 +1140,7 @@ int run(int argc, const char *argv[]) {
             mapping.resize(cues.size());
             for (size_t i = 0; i < mapping.size(); i++) mapping[i] = (int)i;
         }
+        if (from_video.empty() && mode != "nosplit" && verdict == Verdict::Solid) custom_fix_edges(cues, timestamps, ref_spans, ref_weights, ref_coverage, slope, offsets, mapping);
 
         card.offsets.clear();
         for (size_t i = 0; i < mapping.size(); i++) {
