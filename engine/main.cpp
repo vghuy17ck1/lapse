@@ -538,7 +538,8 @@ static void report(const Report& r) {
 }
 
 void usage() {
-    std::cerr << "Usage: lapse <video_or_subtitle> [subtitle] [auto|ols|nosplit|split] [penalty] [--output <path>] [--no-backup] [--no-sidecar] [--no-embedded] [--full-scan] [--no-cache] [--force] [--json] [--quiet] [--dry-run] [--strict] [--confidence N] [--audio-track N] [--sub-track N] [--fps N] [--snap [ms]] [--encoding NAME] [--from video] [--min-shift ms] [--whisper model] [--threads N]\n";
+    std::cerr << "Usage: lapse <video_or_subtitle> [subtitle] [auto|ols|nosplit|split] [penalty] [--output <path>] [--no-backup] [--no-sidecar] [--no-embedded] [--full-scan] [--no-cache] [--force] [--json] [--log] [--quiet] [--dry-run] [--strict] [--confidence N] [--audio-track N] [--sub-track N] [--fps N] [--snap [ms]] [--encoding NAME] [--from video] [--min-shift ms] [--whisper model] [--threads N]\n";
+    std::cerr << "       --log            keep the log on stderr with --json\n";
     std::cerr << "       --confidence N   how far the answer has to stand out before the original is overwritten (default " << sure_sigma << ")\n";
     std::cerr << "       --encoding NAME  write the result as utf8, utf8-bom, utf16le, utf16be or latin1 instead of whatever came in\n";
     std::cerr << "       --snap [ms]      pull a cue start onto the picture cut it lands next to, within ms (default " << SNAP_WINDOW_MS << ")\n";
@@ -632,6 +633,7 @@ int run(int argc, const char *argv[]) {
     double shift_ms = 0;
     double shift_ratio = 1.0;
     bool shifting = false;
+    bool keep_log = false;
 
     for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
@@ -640,6 +642,8 @@ int run(int argc, const char *argv[]) {
             quiet = true;
         } else if (arg == "--quiet") {
             quiet = true;
+        } else if (arg == "--log") {
+            keep_log = true;
         } else if (arg == "--dry-run") {
             dry_run = true;
         } else if (arg == "--strict") {
@@ -747,6 +751,7 @@ int run(int argc, const char *argv[]) {
             args.push_back(arg);
         }
     }
+    if (keep_log) quiet = false;
 
     if (shift_ratio != 1.0 && !shifting) {
         std::cerr << "--ratio goes with --shift\n";

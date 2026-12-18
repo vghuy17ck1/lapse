@@ -53,7 +53,8 @@ The options can go anywhere on the line.
 | `--from <video>` | The subtitle fits this video. Move it to the first one by their sound |
 | `--whisper <model>` | Only trust the speech whisper.cpp hears words in |
 | `--threads N` | Listen to the video with at most `N` threads. The default is every core, up to 8 |
-| `--json` | Print one line of JSON on stdout and everything else on stderr |
+| `--json` | Print one line of JSON on stdout and only errors on stderr |
+| `--log` | With `--json`, still print the log on stderr |
 | `--quiet` | Print only errors |
 
 And a few that do one thing and stop:
@@ -99,7 +100,7 @@ The other exit codes: 2 for a subtitle with fewer than 10 lines to go on (it sti
 
 ## Output for scripts
 
-`--json` prints one line on stdout and sends every other message to stderr:
+`--json` prints one line on stdout and sends errors to stderr. Add `--log` to get the rest of the log on stderr as well:
 
 ```json
 {"mode":"auto/shifted","reference":"vad","offset_ms":22,"ratio":1,"confidence":0.455,
